@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generator Invoice 45 Degrees Coffee</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 15px; background: #f4f4f4; }
+        .box { background: white; padding: 20px; border-radius: 8px; max-width: 650px; margin: auto; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h2 { margin-top: 0; text-align: center; font-size: 18px; }
+        
+        .tabs { display: flex; gap: 5px; margin-bottom: 20px; border-bottom: 2px solid #eee; flex-wrap: wrap; }
+        .tab-btn { flex: 1; padding: 10px 6px; border: none; background: #f4f4f4; cursor: pointer; font-weight: bold; font-size: 12px; border-radius: 6px 6px 0 0; color: #666; min-width: 70px; position: relative; }
+        .tab-btn.active { background: #2ecc71; color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .form-group { margin-bottom: 15px; }
+        label { font-weight: bold; font-size: 14px; display: block; margin-bottom: 5px; }
+        input, select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; width: 100%; font-family: inherit; }
+        
+        .item-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
+        .item-row input.nama-barang { flex: 2; min-width: 0; }
+        .item-row input.qty { flex: 1; min-width: 50px; }
+        .item-row input.harga { flex: 2; min-width: 0; }
+        .item-row button.hapus { background: #e74c3c; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-tambah { background: #3498db; color: white; border: none; padding: 10px; border-radius: 4px; cursor: pointer; flex: 1; font-weight: bold; }
+        .btn-generate { background: #2ecc71; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; flex: 2; font-weight: bold; font-size: 14px; }
+        .btn-lunas { background: #27ae60; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 14px; margin-top: 10px; }
+        .btn-recall { background: #f39c12; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold; margin-bottom: 15px; display: none; width: 100%; }
+        .btn-thankyou { background: #e91e63; color: white; border: none; padding: 14px; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; font-size: 15px; margin-top: 10px; }
+        
+        .btn-generate:hover { background: #27ae60; }
+        .btn-tambah:hover { background: #2980b9; }
+        .btn-lunas:hover { background: #1e8449; }
+        .btn-recall:hover { background: #d68910; }
+        .btn-thankyou:hover { background: #c2185b; }
+
+        #result { margin-top: 20px; padding: 15px; background: #e8f8f5; word-wrap: break-word; border: 1px solid #1abc9c; border-radius: 5px; display: none; }
+        #result a { color: #16a085; font-weight: bold; }
+        
+        .note { font-size: 11px; color: #e67e22; margin-top: 5px; }
+        .result-link { display: block; font-size: 12px; word-break: break-all; margin-bottom: 10px; }
+        .btn-wa-send { display: block; background: #25D366; color: white !important; text-align: center; padding: 14px; text-decoration: none; font-weight: bold; border-radius: 4px; margin-top: 15px; font-size: 14px; }
+        .btn-copy-inline { padding: 6px 12px; cursor: pointer; background: #3498db; color: white; border: none; border-radius: 4px; font-size: 12px; margin-right: 5px; margin-bottom: 5px; }
+        
+        /* PENDING TAB STYLES */
+        .pending-item { 
+            background: #fff; 
+            border: 1px solid #ffeaa7; 
+            border-left: 4px solid #f39c12; 
+            border-radius: 6px; 
+            padding: 12px; 
+            margin-bottom: 10px; 
+        }
+        .pending-header { display: flex; justify-content: space-between; margin-bottom: 5px; gap: 10px; }
+        .pending-name { font-weight: bold; font-size: 14px; word-break: break-word; }
+        .pending-total { color: #e74c3c; font-weight: bold; font-size: 14px; white-space: nowrap; }
+        .pending-info { font-size: 11px; color: #888; margin-bottom: 3px; }
+        .pending-items { font-size: 12px; color: #555; margin-bottom: 8px; padding-left: 8px; border-left: 2px solid #eee; }
+        .pending-actions { display: flex; gap: 8px; }
+        .btn-lunaskan { background: #2ecc71; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; flex: 1; }
+        .btn-lunaskan:hover { background: #27ae60; }
+        .btn-batal { background: #e74c3c; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; }
+        .btn-batal:hover { background: #c0392b; }
+        .pending-badge { background: #e74c3c; color: white; font-size: 10px; padding: 1px 6px; border-radius: 10px; margin-left: 3px; font-weight: bold; }
+        .btn-paste-url { width: 100%; padding: 10px; background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-bottom: 15px; font-size: 13px; }
+        .btn-paste-url:hover { background: #2980b9; }
+        
+        /* RECAP STYLES */
+        .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 15px; }
+        .stat-card { background: #f8f9fa; padding: 12px; border-radius: 6px; border-left: 4px solid #2ecc71; }
+        .stat-card.pending { border-left-color: #f39c12; }
+        .stat-card.total { border-left-color: #3498db; }
+        .stat-card.count { border-left-color: #9b59b6; }
+        .stat-label { font-size: 11px; color: #777; margin-bottom: 3px; }
+        .stat-value { font-size: 16px; font-weight: bold; color: #333; }
+        .filter-row { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+        .filter-row select { flex: 1; min-width: 120px; }
+        .btn-export { background: #16a085; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; }
+        .btn-clear { background: #e74c3c; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; }
+        .trx-list { max-height: 500px; overflow-y: auto; }
+        .trx-item { padding: 10px; border-bottom: 1px solid #eee; font-size: 12px; }
+        .trx-item:last-child { border-bottom: none; }
+        .trx-header { display: flex; justify-content: space-between; margin-bottom: 4px; }
+        .trx-name { font-weight: bold; }
+        .trx-badge { font-size: 10px; padding: 2px 8px; border-radius: 10px; color: white; font-weight: bold; }
+        .badge-invoice { background: #f39c12; }
+        .badge-lunas { background: #2ecc71; }
+        .badge-thankyou { background: #3498db; }
+        .trx-info { color: #666; font-size: 11px; }
+        .trx-total { font-weight: bold; color: #27ae60; font-size: 13px; }
+        .empty-state { text-align: center; padding: 30px; color: #999; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+    <div class="box">
+        <h2>🛠️ Generator Invoice — 45 Degrees Coffee</h2>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('invoice', this)">📋 Invoice</button>
+            <button class="tab-btn" onclick="switchTab('pending', this)">⏳ Pending<span class="pending-badge" id="pending-count">0</span></button>
+            <button class="tab-btn" onclick="switchTab('thankyou', this)">💝 Ucapan</button>
+            <button class="tab-btn" onclick="switchTab('recap', this)">📊 Rekap</button>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- TAB 1: INVOICE                                -->
+        <!-- ============================================ -->
+        <div id="tab-invoice" class="tab-content active">
+            <button type="button" class="btn-recall" id="recall-btn" onclick="recallLastOrder()">↺ Gunakan Data Invoice Terakhir</button>
+
+            <div class="form-group">
+                <label>Nama Pelanggan:</label>
+                <input type="text" id="cust" placeholder="Contoh: Budi Santoso">
+            </div>
+            
+            <div class="form-group">
+                <label>No. WhatsApp Pelanggan:</label>
+                <input type="tel" id="phone" placeholder="Contoh: 08123456789">
+                <div class="note">*Untuk fitur "Kirim via WhatsApp otomatis"</div>
+            </div>
+            
+            <div class="form-group">
+                <label>No. Invoice (Otomatis):</label>
+                <input type="text" id="inv" placeholder="INV-XXX-XXXXXXXX">
+                <div class="note">*Format: INV-[Urutan]-[Tanggal]. Bisa diedit manual.</div>
+            </div>
+
+            <hr style="border: 0; border-top: 1px dashed #ccc; margin: 20px 0;">
+            <label style="margin-bottom: 10px; display: block;">Daftar Pesanan:</label>
+            
+            <div id="items-container"></div>
+
+            <div class="btn-group">
+                <button type="button" class="btn-tambah" onclick="tambahItem()">+ Tambah Baris</button>
+            </div>
+
+            <div class="btn-group" style="margin-top: 20px;">
+                <button type="button" class="btn-generate" onclick="generateLink(false)">📋 Buat Link Invoice (Belum Bayar)</button>
+            </div>
+
+            <button type="button" class="btn-lunas" onclick="generateLink(true)">✅ Buat Link LUNAS + Kirim WhatsApp</button>
+
+            <div style="text-align: center; margin-top: 15px;">
+                <a href="#" onclick="resetNomor()" style="font-size: 11px; color: #999; text-decoration: none;">Reset Nomor Urut ke 1</a>
+            </div>
+
+            <div id="result"></div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- TAB 2: PENDING (Invoice Belum Lunas)          -->
+        <!-- ============================================ -->
+        <div id="tab-pending" class="tab-content">
+            <p style="font-size: 13px; color: #666; background: #fff3cd; padding: 10px; border-radius: 5px; border-left: 3px solid #f39c12;">
+                💡 Daftar invoice yang <strong>belum lunas</strong>. Klik "LUNAS-kan" untuk otomatis mengisi form & membuat link LUNAS-nya.
+            </p>
+            
+            <button onclick="showPasteUrl()" class="btn-paste-url">📋 Paste URL Invoice Manual</button>
+            
+            <div id="pending-list"></div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- TAB 3: UCAPAN                                 -->
+        <!-- ============================================ -->
+        <div id="tab-thankyou" class="tab-content">
+            <p style="font-size: 13px; color: #666; background: #fff3cd; padding: 10px; border-radius: 5px; border-left: 3px solid #f39c12;">
+                💡 Untuk transaksi <strong>langsung bayar / cash</strong> tanpa invoice. Cukup isi nama & total.
+            </p>
+            
+            <div class="form-group">
+                <label>Nama Pelanggan:</label>
+                <input type="text" id="ty_cust" placeholder="Contoh: Budi">
+            </div>
+            
+            <div class="form-group">
+                <label>No. WhatsApp Pelanggan:</label>
+                <input type="tel" id="ty_phone" placeholder="Contoh: 08123456789">
+            </div>
+            
+            <div class="form-group">
+                <label>Total Belanja (Rp) — Opsional:</label>
+                <input type="number" id="ty_total" placeholder="Contoh: 35000">
+            </div>
+            
+            <div class="form-group">
+                <label>Catatan / Rincian — Opsional:</label>
+                <input type="text" id="ty_note" placeholder="Contoh: 2 Kopi Susu + 1 Roti Bakar">
+            </div>
+            
+            <button type="button" class="btn-thankyou" onclick="sendThankYou()">💝 Kirim Ucapan Terima Kasih via WhatsApp</button>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- TAB 4: REKAP                                  -->
+        <!-- ============================================ -->
+        <div id="tab-recap" class="tab-content">
+            <div class="filter-row">
+                <select id="filter_period" onchange="renderRecap()">
+                    <option value="today">📅 Hari Ini</option>
+                    <option value="week">📅 7 Hari Terakhir</option>
+                    <option value="month">📅 30 Hari Terakhir</option>
+                    <option value="all" selected>📅 Semua Waktu</option>
+                </select>
+                <button class="btn-export" onclick="exportCSV()">⬇️ Export CSV</button>
+                <button class="btn-clear" onclick="clearHistory()">🗑️ Hapus</button>
+            </div>
+            
+            <div class="stat-grid">
+                <div class="stat-card total">
+                    <div class="stat-label">💰 Total Pendapatan</div>
+                    <div class="stat-value" id="stat-revenue">Rp 0</div>
+                </div>
+                <div class="stat-card pending">
+                    <div class="stat-label">⏳ Belum Dibayar</div>
+                    <div class="stat-value" id="stat-pending">Rp 0</div>
+                </div>
+                <div class="stat-card count">
+                    <div class="stat-label">📊 Total Transaksi</div>
+                    <div class="stat-value" id="stat-count">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">🟢 Transaksi Lunas</div>
+                    <div class="stat-value" id="stat-paid">0</div>
+                </div>
+            </div>
+            
+            <div id="trx-list" class="trx-list">
+                <div class="empty-state">Belum ada transaksi tercatat.</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ============================================
+        // KONFIGURASI
+        // ============================================
+        const baseUrl = "https://45degreescoffee-invoice.pages.dev/"; 
+        const namaBisnis = "45 Degrees Coffee";
+        const waToko = "6281321469693";
+        const alamatToko = "Jl. Budi No 124D Pasirkaliki";
+
+        let rowCounter = 0;
+
+        window.onload = function() {
+            tambahItem(); 
+            cekNomorInvoice();
+            cekRecallButton();
+            renderPending();
+        };
+
+        // ============================================
+        // TAB SWITCHING
+        // ============================================
+        function switchTab(tabName, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById('tab-' + tabName).classList.add('active');
+            if (btn) btn.classList.add('active');
+            
+            if (tabName === 'recap') renderRecap();
+            if (tabName === 'pending') renderPending();
+        }
+
+        // ============================================
+        // NOMOR INVOICE OTOMATIS
+        // ============================================
+        function cekNomorInvoice() {
+            const today = new Date();
+            const dd = String(today.getDate()).padStart(2, '0');
+            const mm = String(today.getMonth() + 1).padStart(2, '0'); 
+            const yyyy = today.getFullYear();
+            const dateStr = dd + mm + yyyy; 
+
+            let lastNumber = localStorage.getItem('lastInvoiceSequence');
+            
+            if (lastNumber === null) {
+                lastNumber = 2;
+            } else {
+                lastNumber = parseInt(lastNumber) + 1;
+            }
+
+            document.getElementById('inv').value = `INV-${lastNumber.toString().padStart(3, '0')}-${dateStr}`;
+        }
+
+        function resetNomor() {
+            if(confirm("Reset nomor invoice ke 1?")) {
+                localStorage.removeItem('lastInvoiceSequence');
+                cekNomorInvoice();
+            }
+        }
+
+        // ============================================
+        // RECALL INVOICE TERAKHIR
+        // ============================================
+        function cekRecallButton() {
+            const savedData = localStorage.getItem('lastOrderData');
+            if (savedData) document.getElementById('recall-btn').style.display = 'block';
+        }
+
+        function recallLastOrder() {
+            const savedData = localStorage.getItem('lastOrderData');
+            if (!savedData) return;
+            
+            const data = JSON.parse(savedData);
+            fillForm(data);
+            alert("Data invoice terakhir dimuat. Klik 'Buat Link LUNAS' jika sudah dibayar.");
+        }
+
+        // ============================================
+        // FORM PESANAN
+        // ============================================
+        function tambahItem() {
+            rowCounter++;
+            const container = document.getElementById('items-container');
+            container.insertAdjacentHTML('beforeend', `
+                <div class="item-row" id="row-${rowCounter}">
+                    <input type="text" class="nama-barang" placeholder="Nama Barang">
+                    <input type="number" class="qty" placeholder="Qty" value="1" min="1">
+                    <input type="number" class="harga" placeholder="Harga">
+                    <button type="button" class="hapus" onclick="hapusItem(${rowCounter})">X</button>
+                </div>
+            `);
+        }
+
+        function hapusItem(id) {
+            const row = document.getElementById(`row-${id}`);
+            if (row) row.remove();
+        }
+
+        // ============================================
+        // FILL FORM DARI DATA (untuk Recall & Pending)
+        // ============================================
+        function fillForm(data) {
+            document.getElementById('cust').value = data.cust || '';
+            document.getElementById('phone').value = data.phone || '';
+            document.getElementById('inv').value = data.inv || '';
+            
+            document.getElementById('items-container').innerHTML = '';
+            (data.items || []).forEach(item => {
+                tambahItem();
+                const rows = document.querySelectorAll('.item-row');
+                const row = rows[rows.length - 1];
+                row.querySelector('.nama-barang').value = item.name;
+                row.querySelector('.qty').value = item.qty;
+                row.querySelector('.harga').value = item.price;
+            });
+        }
+
+        // ============================================
+        // FORMAT HELPERS
+        // ============================================
+        function formatPhone(phone) {
+            if (!phone) return '';
+            let cleaned = phone.replace(/\D/g, '');
+            if (cleaned.startsWith('0')) return '62' + cleaned.substring(1);
+            if (cleaned.startsWith('8')) return '62' + cleaned;
+            if (!cleaned.startsWith('62')) return '62' + cleaned;
+            return cleaned;
+        }
+
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+        }
+
+        function formatDateShort(isoString) {
+            const d = new Date(isoString);
+            return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        }
+
+        // ============================================
+        // SIMPAN TRANSAKSI (dengan UPSERT)
+        // ============================================
+        function saveTransaction(data) {
+            try {
+                let history = JSON.parse(localStorage.getItem('transactionHistory') || '[]');
+                
+                // Jika LUNAS dan ada invoice pending dengan nomor sama → update
+                if (data.type === 'lunas' && data.inv) {
+                    const idx = history.findIndex(t => t.inv === data.inv && t.type === 'invoice');
+                    if (idx >= 0) {
+                        history[idx].type = 'lunas';
+                        history[idx].paidAt = new Date().toISOString();
+                        history[idx].total = data.total;
+                        localStorage.setItem('transactionHistory', JSON.stringify(history));
+                        return;
+                    }
+                }
+                
+                history.push({
+                    id: Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+                    timestamp: new Date().toISOString(),
+                    ...data
+                });
+                localStorage.setItem('transactionHistory', JSON.stringify(history));
+            } catch(e) {
+                console.error('Gagal simpan:', e);
+            }
+        }
+
+        // ============================================
+        // GENERATE LINK (Invoice & Lunas)
+        // ============================================
+        function generateLink(isPaid = false) {
+            const custName = document.getElementById('cust').value.trim() || 'Pelanggan';
+            const custPhone = document.getElementById('phone').value.trim();
+            const invNumber = document.getElementById('inv').value;
+            
+            if (!invNumber) { alert("No. Invoice harus diisi!"); return; }
+            if (isPaid && !custPhone) { alert("Untuk kirim via WhatsApp, nomor WA pelanggan wajib diisi!"); return; }
+            
+            let url = `${baseUrl}?cust=${encodeURIComponent(custName)}&inv=${encodeURIComponent(invNumber)}`;
+            const itemRows = document.querySelectorAll('.item-row');
+            let validItemIndex = 1;
+            let grandTotal = 0;
+            let itemsList = [];
+
+            itemRows.forEach((row) => {
+                const nama = row.querySelector('.nama-barang').value.trim();
+                const qty = parseFloat(row.querySelector('.qty').value) || 1;
+                const harga = parseFloat(row.querySelector('.harga').value) || 0;
+                if (nama !== "") {
+                    url += `&item${validItemIndex}_name=${encodeURIComponent(nama)}`;
+                    url += `&item${validItemIndex}_qty=${qty}`;
+                    url += `&item${validItemIndex}_price=${harga}`;
+                    grandTotal += qty * harga;
+                    itemsList.push({ name: nama, qty, price: harga });
+                    validItemIndex++; 
+                }
+            });
+
+            if (isPaid) url += `&status=lunas`;
+
+            saveTransaction({
+                type: isPaid ? 'lunas' : 'invoice',
+                inv: invNumber,
+                cust: custName,
+                phone: custPhone,
+                items: itemsList,
+                total: grandTotal
+            });
+
+            if (!isPaid) {
+                const parts = invNumber.split('-');
+                if(parts.length >= 2 && !isNaN(parts[1])) {
+                    localStorage.setItem('lastInvoiceSequence', parseInt(parts[1]));
+                }
+                localStorage.setItem('lastOrderData', JSON.stringify({
+                    cust: custName, phone: custPhone, inv: invNumber, items: itemsList
+                }));
+                cekRecallButton();
+            }
+
+            // Refresh pending count
+            renderPending();
+
+            // Render hasil
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            
+            if (!isPaid) {
+                resultDiv.innerHTML = `
+                    <strong>📋 Link Invoice Siap Kirim:</strong><br><br>
+                    <a href="${url}" target="_blank" class="result-link">${url}</a>
+                    <button onclick="copyToClipboard('${url}')" class="btn-copy-inline">Copy Link</button>
+                    <div style="margin-top: 10px; font-size: 12px; color: #555;">
+                        <a href="javascript:location.reload()">Refresh Halaman</a> untuk pesanan berikutnya.
+                    </div>
+                `;
+            } else {
+                const itemText = itemsList.map(i => `• ${i.name} (${i.qty}x) = ${formatRupiah(i.qty * i.price)}`).join('\n');
+                const waMessage = `*✅ PEMBAYARAN DITERIMA*\n\nHalo Kak ${custName},\n\nTerima kasih, pembayaran Anda telah kami terima:\n\n📋 *No. Invoice:* ${invNumber}\n\n🛒 *Rincian:*\n${itemText}\n\n💰 *Total Dibayar:* ${formatRupiah(grandTotal)}\n🟢 *Status:* LUNAS\n\nBukti pembayaran resmi:\n${url}\n\nPesanan segera kami proses. Terima kasih! ☕🙏\n\n_${namaBisnis}_`;
+                const waLink = `https://wa.me/${formatPhone(custPhone)}?text=${encodeURIComponent(waMessage)}`;
+                
+                resultDiv.innerHTML = `
+                    <strong>✅ Link LUNAS Siap Kirim:</strong><br><br>
+                    <a href="${url}" target="_blank" class="result-link">${url}</a>
+                    <button onclick="copyToClipboard('${url}')" class="btn-copy-inline">Copy Link LUNAS</button>
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed #16a085;">
+                        <strong>💬 Kirim via WhatsApp Otomatis:</strong>
+                        <a href="${waLink}" target="_blank" class="btn-wa-send">💬 Buka WhatsApp & Kirim</a>
+                    </div>
+                    <div style="margin-top: 15px; font-size: 12px; color: #555;">
+                        <a href="javascript:location.reload()">Refresh Halaman</a> untuk pesanan berikutnya.
+                    </div>
+                `;
+            }
+        }
+
+        // ============================================
+        // RENDER PENDING LIST (Invoice Belum Lunas)
+        // ============================================
+        function renderPending() {
+            const history = JSON.parse(localStorage.getItem('transactionHistory') || '[]');
+            const pending = history.filter(t => t.type === 'invoice');
+            pending.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            
+            // Update badge
+            document.getElementById('pending-count').innerText = pending.length;
+            
+            const listEl = document.getElementById('pending-list');
+            if (!listEl) return;
+            
+            if (pending.length === 0) {
+                listEl.innerHTML = '<div class="empty-state">🎉 Tidak ada invoice pending. Semua sudah lunas!</div>';
+                return;
+            }
+            
+            listEl.innerHTML = pending.map(t => {
+                const itemInfo = (t.items || []).map(i => `${i.name} ${i.qty > 1 ? '(' + i.qty + 'x)' : ''}`).join(', ') || '-';
+                return `
+                    <div class="pending-item">
+                        <div class="pending-header">
+                            <span class="pending-name">${t.cust || 'Pelanggan'}</span>
+                            <span class="pending-total">${formatRupiah(t.total || 0)}</span>
+                        </div>
+                        <div class="pending-info">📋 ${t.inv || '-'} • ${formatDateShort(t.timestamp)}</div>
+                        <div class="pending-info">📱 ${t.phone || 'no HP belum diisi'}</div>
+                        <div class="pending-items">${itemInfo}</div>
+                        <div class="pending-actions">
+                            <button class="btn-lunaskan" onclick="loadPendingToLunas('${t.id}')">✅ LUNAS-kan</button>
+                            <button class="btn-batal" onclick="hapusPending('${t.id}')">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadPendingToLunas(id) {
+            const history = JSON.parse(localStorage.getItem('transactionHistory') || '[]');
+            const trx = history.find(t => t.id === id);
+            if (!trx) { alert("Data tidak ditemukan."); return; }
+            
+            // Isi form otomatis
+            fillForm(trx);
+            
+            // Pindah ke tab Invoice
+            switchTab('invoice', document.querySelectorAll('.tab-btn')[0]);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            setTimeout(() => {
+                const hint = `✅ Data ${trx.cust} (${trx.inv}) berhasil dimuat.\n\n`;
+                const warn = !trx.phone ? `⚠️ No. WhatsApp belum ada. Silakan isi manual di kolom "No. WhatsApp Pelanggan".\n\n` : '';
+                alert(hint + warn + `Sekarang klik tombol hijau:\n"✅ Buat Link LUNAS + Kirim WhatsApp"`);
+            }, 300);
+        }
+
+        function hapusPending(id) {
+            if (!confirm("Hapus invoice ini dari daftar pending?\n\n(Gunakan jika invoice memang batal / tidak jadi)")) return;
+            
+            let history = JSON.parse(localStorage.getItem('transactionHistory') || '[]');
+            history = history.filter(t => t.id !== id);
+            localStorage.setItem('transactionHistory', JSON.stringify(history));
+            renderPending();
+        }
+
+        // ============================================
+        // PASTE URL INVOICE MANUAL
+        // ============================================
+        function showPasteUrl() {
+            const url = prompt("Paste URL invoice dari chat WhatsApp pelanggan:\n\n(Contoh: https://inv-45-degrees-coffee.netlify.app/?cust=Budi&inv=INV-003...&)");
+            if (!url) return;
+            
+            try {
+                const u = new URL(url);
+                const params = u.searchParams;
+                
+                const cust = params.get('cust') || '';
+                const inv = params.get('inv') || '';
+                
+                if (!inv) { alert("URL tidak valid — tidak ada parameter 'inv'."); return; }
+                
+                const items = [];
+                let i = 1;
+                while (params.has(`item${i}_name`)) {
+                    items.push({
+                        name: params.get(`item${i}_name`),
+                        qty: parseFloat(params.get(`item${i}_qty`)) || 1,
+                        price: parseFloat(params.get(`item${i}_price`)) || 0
+                    });
+                    i++;
+                }
+                
+                if (items.length === 0) { alert("URL tidak valid — tidak ada item."); return; }
+                
+                fillForm({ cust, inv, phone: '', items });
+                switchTab('invoice', document.querySelectorAll('.tab-btn')[0]);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                
+                setTimeout(() => {
+                    alert(`✅ Data dari URL berhasil dimuat:\n${cust} (${inv})\n\n` + 
+                          `⚠️ JANGAN LUPA: Isi No. WhatsApp pelanggan di kolom yang tersedia.\n\n` +
+                          `Lalu klik: "✅ Buat Link LUNAS + Kirim WhatsApp"`);
+                }, 300);
+                
+            } catch(e) {
+                alert("URL tidak valid: " + e.message);
+            }
+        }
+
+        // ============================================
+        // UCAPAN TERIMA KASIH
+        // ============================================
+        function sendThankYou() {
+            const custName = document.getElementById('ty_cust').value.trim() || 'Kak';
+            const custPhone = document.getElementById('ty_phone').value.trim();
+            const total = parseFloat(document.getElementById('ty_total').value) || 0;
+            const note = document.getElementById('ty_note').value.trim();
+            
+            if (!custPhone) { alert("Nomor WhatsApp pelanggan wajib diisi!"); return; }
+            
+            let msg = `*🙏 TERIMA KASIH TELAH BERBELANJA*\n\n`;
+            msg += `Halo ${custName},\n\nTerima kasih telah berbelanja di *${namaBisnis}*!\n\n`;
+            if (note) msg += `🛒 *Pesanan:* ${note}\n`;
+            if (total > 0) msg += `💰 *Total:* ${formatRupiah(total)}\n`;
+            msg += `\nKami sangat menghargai kepercayaan Anda. Sampai jumpa lagi! ☕\n\n_${namaBisnis}_\n📍 ${alamatToko}\n📱 WA: ${waToko}`;
+            
+            saveTransaction({
+                type: 'thankyou', inv: '-', cust: custName, phone: custPhone,
+                items: note ? [{ name: note, qty: 1, price: total }] : [],
+                total: total
+            });
+            
+            const waLink = `https://wa.me/${formatPhone(custPhone)}?text=${encodeURIComponent(msg)}`;
+            
+            const preview = document.getElementById('tab-thankyou');
+            let resultBox = document.getElementById('thankyou-result');
+            if (!resultBox) {
+                resultBox = document.createElement('div');
+                resultBox.id = 'thankyou-result';
+                resultBox.style.cssText = 'margin-top: 20px; padding: 15px; background: #fce4ec; border-radius: 5px; border: 1px solid #e91e63;';
+                preview.appendChild(resultBox);
+            }
+            resultBox.innerHTML = `
+                <strong>✅ Ucapan Siap Dikirim ke ${custName}:</strong>
+                <a href="${waLink}" target="_blank" class="btn-wa-send" style="background: #e91e63 !important;">💝 Buka WhatsApp & Kirim Ucapan</a>
+                <div style="margin-top: 10px; font-size: 11px; color: #666;">Transaksi ini otomatis tersimpan di tab Rekap.</div>
+            `;
+            
+            document.getElementById('ty_cust').value = '';
+            document.getElementById('ty_phone').value = '';
+            document.getElementById('ty_total').value = '';
+            document.getElementById('ty_note').value = '';
+        }
+
+        // ============================================
+        // REKAP
+        // ============================================
+        function renderRecap() {
+            const filter = document.getElementById('filter_period').value;
+            let history = JSON.parse(localStorage.getItem('transactionHistory') || '[]');
+            
+            const now = new Date();
+            if (filter === 'today') {
+                const today = now.toDateString();
+                history = history.filter(t => new Date(t.timestamp).toDateString() === today);
+            } else if (filter === 'week') {
+                const cutoff = new Date(now.getTime() - 7 * 86400000);
+                history = history.filter(t => new Date(t.timestamp) >= cutoff);
+            } else if (filter === 'month') {
+                const cutoff = new Date(now.getTime() - 30 * 86400000);
+                history = history.filter(t => new Date(t.timestamp) >= cutoff);
+            }
+            
+            history.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            
+            const totalRevenue = history.filter(t => t.type === 'lunas' || t.type === 'thankyou').reduce((s, t) => s + (t.total || 0), 0);
+            const totalPending = history.filter(t => t.type === 'invoice').reduce((s, t) => s + (t.total || 0), 0);
+            const paidCount = history.filter(t => t.type === 'lunas' || t.type === 'thankyou').length;
+            
+            document.getElementById('stat-revenue').innerText = formatRupiah(totalRevenue);
+            document.getElementById('stat-pending').innerText = formatRupiah(totalPending);
+            document.getElementById('stat-count').innerText = history.length;
+            document.getElementById('stat-paid').innerText = paidCount;
+            
+            const listEl = document.getElementById('trx-list');
+            if (history.length === 0) {
+                listEl.innerHTML = '<div class="empty-state">Belum ada transaksi pada periode ini.</div>';
+                return;
+            }
+            
+            listEl.innerHTML = history.map(t => {
+                let badgeClass = 'badge-invoice', badgeText = 'BELUM BAYAR';
+                if (t.type === 'lunas') { badgeClass = 'badge-lunas'; badgeText = 'LUNAS'; }
+                if (t.type === 'thankyou') { badgeClass = 'badge-thankyou'; badgeText = 'LANGSUNG'; }
+                const itemInfo = (t.items && t.items.length > 0) ? t.items.map(i => `${i.name} ${i.qty > 1 ? '(' + i.qty + 'x)' : ''}`).join(', ') : 'Tanpa rincian';
+                return `
+                    <div class="trx-item">
+                        <div class="trx-header">
+                            <span class="trx-name">${t.cust || 'Pelanggan'}</span>
+                            <span class="trx-badge ${badgeClass}">${badgeText}</span>
+                        </div>
+                        <div class="trx-info">${formatDateShort(t.timestamp)} ${t.inv !== '-' ? '• ' + t.inv : ''}</div>
+                        <div class="trx-info">${itemInfo}</div>
+                        <div class="trx-total">${formatRupiah(t.total || 0)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportCSV() {
+            let history = JSON.parse(localStorage.getItem('transactionHistory') || '[]');
+            if (history.length === 0) { alert("Belum ada data untuk di-export."); return; }
+            
+            const filter = document.getElementById('filter_period').value;
+            const now = new Date();
+            if (filter === 'today') {
+                const today = now.toDateString();
+                history = history.filter(t => new Date(t.timestamp).toDateString() === today);
+            } else if (filter === 'week') {
+                const cutoff = new Date(now.getTime() - 7 * 86400000);
+                history = history.filter(t => new Date(t.timestamp) >= cutoff);
+            } else if (filter === 'month') {
+                const cutoff = new Date(now.getTime() - 30 * 86400000);
+                history = history.filter(t => new Date(t.timestamp) >= cutoff);
+            }
+            history.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+            
+            let csv = '\uFEFFTanggal;No Invoice;Tipe;Nama Pelanggan;No HP;Rincian;Total\n';
+            history.forEach(t => {
+                let typeLabel = 'Belum Bayar';
+                if (t.type === 'lunas') typeLabel = 'Lunas';
+                if (t.type === 'thankyou') typeLabel = 'Langsung';
+                const items = (t.items || []).map(i => `${i.name} (${i.qty}x)`).join(', ');
+                const escape = (s) => String(s).replace(/;/g, ',').replace(/"/g, "'").replace(/\n/g, ' ');
+                csv += `${formatDateShort(t.timestamp)};${escape(t.inv || '-')};${typeLabel};${escape(t.cust || '-')};${escape(t.phone || '-')};${escape(items)};${t.total || 0}\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `rekap-45degrees-${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+            alert(`✅ Rekap berhasil di-export (${history.length} transaksi).`);
+        }
+
+        function clearHistory() {
+            const history = JSON.parse(localStorage.getItem('transactionHistory') || '[]');
+            if (history.length === 0) { alert("Tidak ada data untuk dihapus."); return; }
+            if (confirm(`⚠️ Hapus semua ${history.length} transaksi?\n\nData akan hilang permanen. Export CSV dulu sebagai backup.`)) {
+                if (confirm("Yakin? Ini tidak bisa dibatalkan!")) {
+                    localStorage.removeItem('transactionHistory');
+                    renderRecap();
+                    renderPending();
+                    alert("✅ Semua data rekap telah dihapus.");
+                }
+            }
+        }
+
+        // ============================================
+        // COPY TO CLIPBOARD
+        // ============================================
+        function copyToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert("✅ Link berhasil di-copy!");
+                }).catch(() => fallbackCopy(text));
+            } else fallbackCopy(text);
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.left = "-999999px";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); alert("✅ Link berhasil di-copy!"); }
+            catch (err) { alert("❌ Gagal copy. Tekan lama link untuk copy manual."); }
+            document.body.removeChild(ta);
+        }
+    </script>
+</body>
+</html>
